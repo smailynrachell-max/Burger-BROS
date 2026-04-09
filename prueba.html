@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Burger Bros</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --negro: #111;
+      --oscuro: #1a1a1a;
+      --amarillo: #f5a623;
+      --rojo: #e63946;
+      --gris: #2a2a2a;
+      --texto: #f0f0f0;
+    }
+    body { background: var(--negro); color: var(--texto); font-family: 'Segoe UI', sans-serif; }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(17,17,17,0.95);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 16px 48px;
+      border-bottom: 2px solid var(--amarillo);
+    }
+    .logo { font-size: 1.6rem; font-weight: 900; color: var(--amarillo); letter-spacing: 2px; }
+    .logo span { color: var(--rojo); }
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      color: var(--texto); text-decoration: none; font-weight: 600;
+      font-size: 0.95rem; letter-spacing: 1px; text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--amarillo); }
+
+    /* HERO */
+    .hero {
+      min-height: 90vh;
+      background: linear-gradient(to right, rgba(17,17,17,0.95) 45%, rgba(17,17,17,0.4)),
+                  url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=1400') center/cover no-repeat;
+      display: flex; align-items: center; padding: 0 48px;
+    }
+    .hero-content { max-width: 520px; }
+    .hero-content p { color: var(--texto); font-size: 1rem; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 8px; }
+    .hero-content h1 { font-size: 5rem; font-weight: 900; color: var(--amarillo); line-height: 1; margin-bottom: 16px; }
+    .hero-content h1 span { color: var(--texto); font-size: 2rem; display: block; }
+    .hero-content .desc { font-size: 1rem; color: #aaa; margin-bottom: 32px; line-height: 1.6; }
+    .btn-primary {
+      background: var(--amarillo); color: var(--negro);
+      border: none; padding: 14px 36px; font-size: 1rem;
+      font-weight: 800; border-radius: 4px; cursor: pointer;
+      text-transform: uppercase; letter-spacing: 1px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { background: #e09400; transform: scale(1.03); }
+
+    /* SECTION BUTTONS */
+    .section-nav {
+      background: var(--gris);
+      display: flex; justify-content: center; gap: 24px;
+      padding: 28px 48px; flex-wrap: wrap;
+    }
+    .section-btn {
+      background: transparent; border: 2px solid var(--amarillo);
+      color: var(--amarillo); padding: 12px 40px;
+      font-size: 1rem; font-weight: 700; border-radius: 4px;
+      cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+      transition: all 0.2s;
+    }
+    .section-btn:hover, .section-btn.active {
+      background: var(--amarillo); color: var(--negro);
+    }
+
+    /* SECTIONS */
+    .section { padding: 64px 48px; }
+    .section-title {
+      text-align: center; font-size: 2.2rem; font-weight: 900;
+      margin-bottom: 48px; color: var(--texto);
+    }
+    .section-title span { color: var(--amarillo); }
+
+    /* PRODUCT GRID */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 24px;
+    }
+    .product-card {
+      background: var(--gris); border-radius: 8px; overflow: hidden;
+      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+      border: 1px solid #333;
+    }
+    .product-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(245,166,35,0.2); }
+    .product-card img {
+      width: 100%; height: 180px; object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .product-card:hover img { transform: scale(1.05); }
+    .product-info { padding: 16px; }
+    .product-info h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+    .product-info p { font-size: 0.82rem; color: #aaa; margin-bottom: 12px; line-height: 1.4; }
+    .price {
+      display: inline-block; background: var(--amarillo);
+      color: var(--negro); font-weight: 800; font-size: 0.95rem;
+      padding: 4px 14px; border-radius: 4px;
+    }
+
+    /* REUNIONES */
+    .meetings-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px;
+    }
+    .meeting-card {
+      background: var(--gris); border-radius: 8px; padding: 28px;
+      border-left: 4px solid var(--rojo);
+    }
+    .meeting-card .date { color: var(--rojo); font-weight: 700; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px; }
+    .meeting-card h3 { font-size: 1.1rem; font-weight: 800; margin-bottom: 8px; }
+    .meeting-card p { color: #aaa; font-size: 0.88rem; line-height: 1.5; }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.85); z-index: 999;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--gris); border-radius: 12px; max-width: 520px; width: 90%;
+      overflow: hidden; position: relative;
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal img { width: 100%; max-height: 300px; object-fit: cover; }
+    .modal-body { padding: 24px; }
+    .modal-body h2 { font-size: 1.4rem; font-weight: 900; margin-bottom: 8px; }
+    .modal-body p { color: #bbb; font-size: 0.9rem; line-height: 1.6; margin-bottom: 16px; }
+    .modal-close {
+      position: absolute; top: 12px; right: 16px;
+      background: var(--rojo); border: none; color: #fff;
+      font-size: 1.2rem; width: 32px; height: 32px; border-radius: 50%;
+      cursor: pointer; font-weight: 700; line-height: 32px; text-align: center;
+    }
+
+    /* FOOTER */
+    footer {
+      background: #0d0d0d; border-top: 2px solid var(--amarillo);
+      padding: 48px; display: grid;
+      grid-template-columns: 1fr 1fr 1fr; gap: 32px;
+    }
+    footer h4 { color: var(--amarillo); font-size: 1.1rem; margin-bottom: 16px; font-weight: 800; }
+    footer p, footer a { color: #aaa; font-size: 0.88rem; line-height: 1.8; text-decoration: none; display: block; }
+    footer a:hover { color: var(--amarillo); }
+    .footer-bottom {
+      background: #0d0d0d; text-align: center;
+      padding: 16px; color: #555; font-size: 0.8rem;
+      border-top: 1px solid #222;
+    }
+
+    /* hidden sections */
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">BURGER<span>BROS</span></div>
+  <ul class="nav-links">
+    <li><a href="#comida" onclick="showTab('comida')">Comida</a></li>
+    <li><a href="#bebidas" onclick="showTab('bebidas')">Bebidas</a></li>
+    <li><a href="#reuniones" onclick="showTab('reuniones')">Reuniones</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <p>sabor que enamora</p>
+    <h1>BURGER<span>BROS</span></h1>
+    <p class="desc">Las mejores hamburguesas de la ciudad. Ingredientes frescos, sabor inigualable y atención de primera.</p>
+    <button class="btn-primary" onclick="showTab('comida'); document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Ver Menú</button>
+  </div>
+</section>
+
+<!-- SECTION BUTTONS -->
+<div class="section-nav" id="menu">
+  <button class="section-btn active" onclick="showTab('comida')" id="btn-comida">🍔 Comida</button>
+  <button class="section-btn" onclick="showTab('bebidas')" id="btn-bebidas">🥤 Bebidas</button>
+  <button class="section-btn" onclick="showTab('reuniones')" id="btn-reuniones">📅 Reuniones Próximas</button>
+</div>
+
+<!-- COMIDA -->
+<section class="section tab-section active" id="comida">
+  <h2 class="section-title">Nuestras <span>Hamburguesas</span></h2>
+  <div class="product-grid">
+    <div class="product-card" onclick="openModal('Classic Bros','La clásica de la casa: carne 200g, lechuga, tomate, cebolla, pepinillos y nuestra salsa secreta.','https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600','$8.900')">
+      <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600" alt="Classic Bros"/>
+      <div class="product-info"><h3>Classic Bros</h3><p>Carne 200g, lechuga, tomate, cebolla, salsa secreta</p><span class="price">$8.900</span></div>
+    </div>
+    <div class="product-card" onclick="openModal('Double Cheese','Doble carne, doble cheddar, bacon crocante, cebolla caramelizada y mayonesa de ajo.','https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=600','$12.500')">
+      <img src="https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=600" alt="Double Cheese"/>
+      <div class="product-info"><h3>Double Cheese</h3><p>Doble carne, doble cheddar, bacon, cebolla caramelizada</p><span class="price">$12.500</span></div>
+    </div>
+    <div class="product-card" onclick="openModal('Smoky BBQ','Carne angus, salsa BBQ ahumada, aros de cebolla, queso gouda y jalapeños.','https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=600','$11.200')">
+      <img src="https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=600" alt="Smoky BBQ"/>
+      <div class="product-info"><h3>Smoky BBQ</h3><p>Angus, BBQ ahumada, aros de cebolla, gouda, jalapeños</p><span class="price">$11.200</span></div>
+    </div>
+    <div class="product-card" onclick="openModal('Crispy Chicken','Pollo crocante, coleslaw, pepinillos, mostaza y miel sobre pan brioche.','https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=600','$9.500')">
+      <img src="https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=600" alt="Crispy Chicken"/>
+      <div class="product-info"><h3>Crispy Chicken</h3><p>Pollo crocante, coleslaw, pepinillos, mostaza y miel</p><span class="price">$9.500</span></div>
+    </div>
+    <div class="product-card" onclick="openModal('Papas Bros','Papas fritas crocantes con cheddar derretido, bacon y cebollín. El acompañamiento perfecto.','https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600','$4.500')">
+      <img src="https://images.unsplash.com/photo-1573080496219-bb080dd4f877?w=600" alt="Papas Bros"/>
+      <div class="product-info"><h3>Papas Bros</h3><p>Papas fritas, cheddar, bacon y cebollín</p><span class="price">$4.500</span></div>
+    </div>
+    <div class="product-card" onclick="openModal('Veggie Power','Medallón de garbanzos, aguacate, rúcula, tomate seco y aderezo de limón.','https://images.unsplash.com/photo-1520072959219-c595dc870360?w=600','$9.000')">
+      <img src="https://images.unsplash.com/photo-1520072959219-c595dc870360?w=600" alt="Veggie Power"/>
+      <div class="product-info"><h3>Veggie Power</h3><p>Medallón de garbanzos, aguacate, rúcula, tomate seco</p><span class="price">$9.000</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- BEBIDAS -->
+<section class="section tab-section" id="bebidas">
+  <h2 class="section-title">Nuestras <span>Bebidas</span></h2>
+  <div class="product-grid">
+    <div class="product-card" onclick="openModal('Limonada Bros','Limonada artesanal con menta fresca, jengibre y un toque de azúcar morena.','https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=600','$3.500')">
+      <img src="https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=600" alt="Limonada Bros"/>
+      <div class="product-info"><h3>Limonada Bros</h3><p>Limonada artesanal, menta, jengibre, azúcar morena</p><span class="price">$3.500</span></div>
+    </div>
+    <div class="product-card" onclick="openModal('Milkshake Clásico','Milkshake cremoso de vainilla, chocolate o frutilla. Elige tu favorito.','https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600','$5.200')">
+      <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600" alt="Milkshake"/>
+      <div class="product-info"><h3>Milkshake Clásico</h3><p>Vainilla, chocolate o frutilla. Cremoso y frío.</p><span class="price">$5.200</span></div>
+    </div>
+    <div class="product-card" onclick="openModal('Cerveza Artesanal','Cerveza rubia artesanal local, refrescante y con cuerpo. Perfecta con tu burger.','https://images.unsplash.com/photo-1608270586620-248524c67de9?w=600','$4.800')">
+      <img src="https://images.unsplash.com/photo-1608270586620-248524c67de9?w=600" alt="Cerveza"/>
+      <div class="product-info"><h3>Cerveza Artesanal</h3><p>Rubia artesanal local, refrescante y con cuerpo</p><span class="price">$4.800</span></div>
+    </div>
+    <div class="product-card" onclick="openModal('Agua con Gas','Agua mineral con gas importada, 500ml. Opción ligera y refrescante.','https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=600','$1.800')">
+      <img src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=600" alt="Agua"/>
+      <div class="product-info"><h3>Agua con Gas</h3><p>Agua mineral con gas, 500ml</p><span class="price">$1.800</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- REUNIONES -->
+<section class="section tab-section" id="reuniones">
+  <h2 class="section-title">Reuniones <span>Próximas</span></h2>
+  <div class="meetings-grid">
+    <div class="meeting-card">
+      <div class="date">Sábado 19 Abril · 20:00hs</div>
+      <h3>Noche de Trivia Burger</h3>
+      <p>Competí en equipos, respondé preguntas y ganá combos gratis. Inscripción gratuita, cupos limitados.</p>
+    </div>
+    <div class="meeting-card">
+      <div class="date">Domingo 20 Abril · 13:00hs</div>
+      <h3>Brunch Familiar</h3>
+      <p>Menú especial para toda la familia con precios reducidos. Reservá tu mesa con anticipación.</p>
+    </div>
+    <div class="meeting-card">
+      <div class="date">Viernes 25 Abril · 21:00hs</div>
+      <h3>Live Music + Burgers</h3>
+      <p>Banda en vivo, tragos especiales y el menú completo disponible. Entrada libre.</p>
+    </div>
+    <div class="meeting-card">
+      <div class="date">Sábado 26 Abril · 18:00hs</div>
+      <h3>Burger Challenge</h3>
+      <p>¿Podés terminar la mega burger en menos de 10 minutos? El ganador come gratis por un mes.</p>
+    </div>
+    <div class="meeting-card">
+      <div class="date">Domingo 27 Abril · 12:00hs</div>
+      <h3>Taller de Burgers</h3>
+      <p>Aprendé a armar tu propia hamburguesa con nuestro chef. Cupos limitados, inscripción previa.</p>
+    </div>
+    <div class="meeting-card">
+      <div class="date">Viernes 2 Mayo · 20:30hs</div>
+      <h3>Noche de Degustación</h3>
+      <p>Probá los nuevos productos de la temporada antes de que salgan al menú oficial. Entrada con reserva.</p>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <img id="modal-img" src="" alt=""/>
+    <div class="modal-body">
+      <h2 id="modal-title"></h2>
+      <p id="modal-desc"></p>
+      <span class="price" id="modal-price"></span>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer id="contacto">
+  <div>
+    <h4>BURGER BROS</h4>
+    <p>Las mejores hamburguesas de la ciudad, hechas con amor y los mejores ingredientes.</p>
+    <br/>
+    <p>📍 Av. Siempreviva 742, Buenos Aires</p>
+    <p>📞 +54 11 4567-8900</p>
+    <p>✉️ hola@burgerbros.com</p>
+  </div>
+  <div>
+    <h4>Horarios</h4>
+    <p>Lunes: Cerrado</p>
+    <p>Martes a Viernes: 12:00 – 00:00hs</p>
+    <p>Sábado y Domingo: 12:00 – 02:00hs</p>
+    <br/>
+    <h4>Menú</h4>
+    <a href="#" onclick="showTab('comida')">Comida</a>
+    <a href="#" onclick="showTab('bebidas')">Bebidas</a>
+    <a href="#" onclick="showTab('reuniones')">Reuniones</a>
+  </div>
+  <div>
+    <h4>Contactanos</h4>
+    <p>¿Tenés alguna consulta, reserva o sugerencia? Escribinos y te respondemos a la brevedad.</p>
+    <br/>
+    <form onsubmit="handleContact(event)" style="display:flex;flex-direction:column;gap:10px;">
+      <input type="text" placeholder="Tu nombre" required style="background:#1a1a1a;border:1px solid #444;color:#f0f0f0;padding:10px;border-radius:4px;font-size:0.88rem;"/>
+      <input type="email" placeholder="Tu email" required style="background:#1a1a1a;border:1px solid #444;color:#f0f0f0;padding:10px;border-radius:4px;font-size:0.88rem;"/>
+      <textarea placeholder="Tu mensaje" rows="3" required style="background:#1a1a1a;border:1px solid #444;color:#f0f0f0;padding:10px;border-radius:4px;font-size:0.88rem;resize:none;"></textarea>
+      <button type="submit" class="btn-primary" style="align-self:flex-start;">Enviar</button>
+    </form>
+  </div>
+</footer>
+<div class="footer-bottom">© 2025 Burger Bros · Todos los derechos reservados</div>
+
+<script>
+  function showTab(tab) {
+    document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.section-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tab).classList.add('active');
+    document.getElementById('btn-' + tab).classList.add('active');
+    document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function openModal(title, desc, img, price) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-desc').textContent = desc;
+    document.getElementById('modal-img').src = img;
+    document.getElementById('modal-price').textContent = price;
+    document.getElementById('modal').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  function closeModalOutside(e) {
+    if (e.target.id === 'modal') closeModal();
+  }
+
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  function handleContact(e) {
+    e.preventDefault();
+    alert('¡Mensaje enviado! Te contactaremos pronto.');
+    e.target.reset();
+  }
+</script>
+</body>
+</html>
